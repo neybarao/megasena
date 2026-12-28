@@ -3,7 +3,7 @@ export function Balls({ labels, size = 'medium' }: { labels: string[]; size?: 'l
   const rows = labels.length > 20 ? ' balls--ten' : labels.length >= 10 ? ' balls--five' : labels.length === 7 ? ' balls--seven' : ''
   return (
     <ol className={`balls balls--${size}${rows}`}>
-      {labels.map((text, index) => <li key={index}>{text}</li>)}
+      {labels.map((text, index) => <li key={index} style={{ '--i': index } as React.CSSProperties}>{text}</li>)}
     </ol>
   )
 }

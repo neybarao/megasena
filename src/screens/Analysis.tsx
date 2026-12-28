@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Range } from '../lib/analysis'
 import { allMetrics, cellStats, expectedFrequency, cloverStats, histogram, profile } from '../lib/analysis'
 import type { Draw, Game } from '../lib/games'
@@ -33,7 +33,7 @@ export function Analysis({ game, draws }: { game: Game; draws: Draw[] }) {
       </header>
 
       <section>
-        <div className="toggle" role="group" aria-label="Medida">
+        <div className="toggle" data-side={measure === 'delay' ? 'right' : 'left'} role="group" aria-label="Medida">
           <button type="button" aria-pressed={measure === 'frequency'} onClick={() => { setMeasure('frequency'); setPicked(null) }}>{game.byColumn ? 'Mais sorteados' : 'Mais sorteadas'}</button>
           <button type="button" aria-pressed={measure === 'delay'} onClick={() => { setMeasure('delay'); setPicked(null) }}>{game.byColumn ? 'Mais atrasados' : 'Mais atrasadas'}</button>
         </div>
@@ -47,7 +47,7 @@ export function Analysis({ game, draws }: { game: Game; draws: Draw[] }) {
           ))}
         </div>
         <div className="card detail" aria-live="polite">
-          <span className="detail__number">{label(game, current.value)}</span>
+          <span key={current.cell} className="detail__number pop">{label(game, current.value)}</span>
           <p>
             <strong>Saiu {current.frequency.toLocaleString('pt-BR')} {current.frequency === 1 ? 'vez' : 'vezes'}</strong>{place(current.cell)}. Pelo acaso, o esperado é {decimal(expectedFrequency(game, draws.length))}.
             <br />
@@ -76,12 +76,22 @@ export function Analysis({ game, draws }: { game: Game; draws: Draw[] }) {
 
 function Bars({ title, items }: { title: string; items: Array<{ name: string; count: number }> }) {
   const tallest = Math.max(...items.map((item) => item.count)) || 1
+  const list = useRef<HTMLOListElement>(null)
+  const [seen, setSeen] = useState(false)
+
+  // The bars are below the fold, so they only grow when the person gets there.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setSeen(true) }, { threshold: 0.25 })
+    observer.observe(list.current!)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <section>
       <h2>{title}</h2>
       <div className="card">
-        <ol className="bars">
-          {items.map((item) => <li key={item.name}><span>{item.name}</span><i style={{ width: `${(item.count / tallest) * 100}%` }} /><strong>{item.count.toLocaleString('pt-BR')}</strong></li>)}
+        <ol ref={list} className={`bars${seen ? ' is-seen' : ''}`}>
+          {items.map((item, index) => <li style={{ '--i': index } as React.CSSProperties} key={item.name}><span>{item.name}</span><i style={{ width: `${(item.count / tallest) * 100}%` }} /><strong>{item.count.toLocaleString('pt-BR')}</strong></li>)}
         </ol>
       </div>
     </section>

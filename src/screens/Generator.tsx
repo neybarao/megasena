@@ -52,10 +52,10 @@ export function Generator({ game, draws }: { game: Game; draws: Draw[] }) {
 
       <ol className="card bets">
         {bets.map((bet, index) => (
-          <li key={betText(game, bet)}>
+          <li key={betText(game, bet)} style={{ '--row': index } as React.CSSProperties}>
             <div><Balls labels={bet.numbers.map((number) => label(game, number))} /><Extras t={bet.t} /></div>
             <button className="icon-button" type="button" onClick={() => void copy([bet], index)} aria-label={`Copiar jogo ${index + 1}`}>
-              {copied === index ? <Check size={20} weight="bold" /> : <Copy size={20} />}
+              {copied === index ? <Check className="pop" size={20} weight="bold" /> : <Copy size={20} />}
             </button>
           </li>
         ))}
@@ -70,7 +70,7 @@ export function Generator({ game, draws }: { game: Game; draws: Draw[] }) {
           {copied === 'error' ? 'Não foi possível copiar neste navegador.' : copied === 'all' ? 'Jogos copiados' : copied !== null ? `Jogo ${copied + 1} copiado` : ''}
         </p>
         <button className="button" type="button" onClick={() => void copy(bets, 'all')}>
-          {copied === 'all' ? <Check size={20} weight="bold" /> : <Copy size={20} />} {copied === 'all' ? 'Copiados' : 'Copiar todos'}
+          {copied === 'all' ? <Check className="pop" size={20} weight="bold" /> : <Copy size={20} />} {copied === 'all' ? 'Copiados' : 'Copiar todos'}
         </button>
         <button className="button button--primary" type="button" onClick={() => change(generateBets(game, draws, bets.length))}><ArrowClockwise size={20} weight="bold" /> Gerar outros</button>
       </div>
