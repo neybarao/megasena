@@ -1,66 +1,43 @@
-# Mega-Sena - Analise Estatistica
+# Loterias
 
-Aplicacao web estatica, mobile-first e instalavel como PWA para analisar historico da Mega-Sena e gerar sugestoes de jogos com exatamente 6 dezenas entre 1 e 60.
+Aplicativo web estático, feito primeiro para o celular e instalável como PWA, com os resultados, a análise e um gerador de jogos de oito loterias da CAIXA: Mega-Sena, Lotofácil, Quina, +Milionária, Lotomania, Timemania, Dupla Sena e Super Sete.
 
-> Estatisticas historicas nao preveem sorteios, nao alteram a aleatoriedade da Mega-Sena e nao aumentam garantidamente a probabilidade matematica de premiacao.
+> Estatísticas históricas não preveem sorteios e não aumentam a chance de ganhar. Toda combinação tem a mesma probabilidade.
 
-## Funcionalidades
+## Telas
 
-- Painel com ultimo concurso, data do sorteio, total de concursos, dezenas sorteadas e data deterministica de atualizacao do XLSX.
-- Frequencia, percentual, atraso atual, ultimo concurso e maior atraso historico por dezena.
-- Janelas de analise para ultimos 50, 100, 500 ou todos os concursos.
-- Distribuicoes de pares/impares, baixas/altas, soma, faixas de 01-10 a 51-60, sequencias consecutivas e repeticao contra o concurso anterior.
-- Gerador de cinco jogos distintos com criterios configuraveis no codigo: frequencia, atraso, paridade, baixas/altas, soma, faixas, sequencias e repeticao.
-- Copia individual de cada jogo e copia de todos os jogos.
-- Backtest que corta a base antes do concurso alvo e aceita semente deterministica.
-- Gesto de puxar para atualizar no topo da pagina e botao Atualizar para buscar a versao publicada mais recente.
-- PWA com manifesto, icones versionados, service worker e cache offline apos o primeiro acesso.
+- **Resultados:** último concurso e os anteriores.
+- **Análise:** números mais sorteados e mais atrasados, ímpares, soma e repetição, sempre com todos os concursos.
+- **Gerar:** de 1 a 10 jogos que seguem o padrão do histórico, com cópia de um ou de todos.
 
-## Dados
+## De onde vêm os resultados
 
-A fonte oficial da base e a pagina da CAIXA:
+O próprio aplicativo busca os resultados na API do Portal Loterias da CAIXA (`servicebus3.caixa.gov.br`) e guarda tudo no aparelho, em IndexedDB. Não há servidor nem dados no repositório.
 
-https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx
+- Na primeira vez que uma loteria é aberta, baixa a planilha completa. Esse passo precisa de internet.
+- Depois, ao abrir ou ao tocar em **Atualizar**, busca só os concursos que faltam. Se faltarem mais de dez, baixa a planilha de novo.
+- Se a CAIXA não responder, tenta mais algumas vezes e avisa até qual concurso os dados vão.
 
-Coloque o XLSX oficial em:
+A API não tem documentação pública conhecida e pode mudar sem aviso. O endereço está em `src/lib/caixa.ts` e a leitura da planilha em `src/lib/sheet.ts`.
 
-```bash
-public/data/megasena.xlsx
-```
+## Organização
 
-O repositorio inclui a planilha oficial. Os arquivos JSON usados pela aplicacao sao gerados e validados a partir dela durante o build.
+- `src/lib/games.ts`: regras e cor de cada loteria.
+- `src/lib/analysis.ts` e `src/lib/generator.ts`: estatísticas e gerador, iguais para todas.
+- `src/screens/`: as três telas.
 
-## Atualizacao Manual
-
-1. Baixe o XLSX atualizado na pagina oficial da CAIXA.
-2. Substitua `public/data/megasena.xlsx` mantendo esse nome.
-3. Rode `npm run data:build`.
-4. Rode os testes, lint e build.
-5. Publique via push para `main`.
-
-O app nao usa APIs, backend, banco de dados ou servicos pagos. Os arquivos `public/data/results.json` e `public/data/metadata.json` sao gerados durante o build a partir do XLSX.
-
-## Data De Atualizacao
-
-`metadata.sourceUpdatedAt` e determinado no build nesta ordem:
-
-- valor de `SOURCE_UPDATED_AT`, usado pela Action com `git log`;
-- data do ultimo commit que alterou `public/data/megasena.xlsx`;
-- `mtime` do arquivo, apenas quando metadados Git nao estiverem disponiveis.
-
-Assim a interface nao depende da data atual do navegador.
+O Time do Coração da Timemania aparece nos resultados, mas não na análise nem no gerador. Ele é sorteado, sem relação com o desempenho em campo, e a planilha da CAIXA traz nomes sem o estado ou com letras trocadas em vários concursos.
 
 ## Desenvolvimento
 
-Requer Node.js 22 ou versao compativel.
+Requer Node.js 22 ou versão compatível.
 
 ```bash
 npm ci
-npm run data:build
 npm run dev
 ```
 
-Validacao completa:
+Validação completa:
 
 ```bash
 npm test
@@ -68,21 +45,10 @@ npm run lint
 npm run build
 ```
 
-Para testar o caminho do GitHub Pages localmente:
+## Publicação
 
-```bash
-VITE_BASE_PATH=/megasena/ npm run build
-npm run preview
-```
+O workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada push em `main`. O caminho padrão é `/megasena/`; para mudar, ajuste `VITE_BASE_PATH` no build.
 
-O repositorio configurado e `https://github.com/neybarao/megasena`, entao o `base` padrao do Vite e `/megasena/`. Se o nome do repositorio mudar, ajuste `VITE_BASE_PATH` no build ou altere o `base` padrao em `vite.config.ts`.
+Ao trocar um ícone, use um nome versionado novo e atualize `index.html`, `manifest.webmanifest` e `sw.js`, porque o iOS pode manter ícones antigos em cache.
 
-## Deploy No GitHub Pages
-
-O workflow esta em `.github/workflows/deploy-pages.yml` e roda em push para `main` ou manualmente por `workflow_dispatch`.
-
-No GitHub, configure Pages para usar **GitHub Actions** como fonte de publicacao. Nao ha `CNAME`; adicione dominio customizado somente quando o dominio final for definido.
-
-## PWA
-
-Os icones placeholder ficam em `public/icons/icon-192-v1.png` e `public/icons/icon-512-v1.png`. Quando trocar por um icone final, use nomes versionados novos, por exemplo `icon-192-v2.png`, e atualize `index.html`, `manifest.webmanifest` e `sw.js`, porque o iOS pode manter icones antigos em cache.
+A fonte Onest é distribuída sob a licença SIL OFL, incluída em `public/fonts/LICENSE-Onest.txt`.

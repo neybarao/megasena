@@ -20,17 +20,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-
-      - name: Read XLSX update date
-        run: echo "SOURCE_UPDATED_AT=$(git log -1 --format=%cI -- public/data/megasena.xlsx)" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: npm ci
@@ -40,9 +35,6 @@ jobs:
 
       - name: Lint
         run: npm run lint
-
-      - name: Generate data
-        run: npm run data:build
 
       - name: Build
         run: npm run build

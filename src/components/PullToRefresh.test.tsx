@@ -12,8 +12,10 @@ vi.mock('react', () => ({
   useState: (value: unknown) => [value, vi.fn()],
   useEffect: (effect: () => unknown) => { harness.effects.push(effect) },
 }))
-vi.mock('@phosphor-icons/react', () => ({ ArrowClockwise: () => null, ArrowDown: () => null }))
+vi.mock('@phosphor-icons/react', () => ({ ArrowDown: () => null }))
 import { PullToRefresh } from './PullToRefresh'
+
+const onRefresh = vi.fn()
 
 function touch(x: number, y: number, count = 1) {
   return { touches: Array.from({ length: count }, () => ({ clientX: x, clientY: y })), cancelable: true, preventDefault: vi.fn() }
@@ -24,24 +26,21 @@ beforeEach(() => {
   harness.listeners = {}
   harness.effects = []
   vi.stubGlobal('Element', class {})
-  vi.stubGlobal('window', { scrollY: 0, location: { reload: vi.fn() } })
-  vi.stubGlobal('navigator', {})
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
-  PullToRefresh({ children: null })
+  vi.stubGlobal('window', { scrollY: 0 })
+  onRefresh.mockClear()
+  PullToRefresh({ refreshing: false, onRefresh, children: null })
   harness.effects.forEach((effect) => effect())
 })
 
 describe('pull to refresh', () => {
-  it('refreshes once after a sufficient downward pull', async () => {
+  it('refreshes once after a sufficient downward pull', () => {
     harness.listeners.touchstart(touch(50, 100))
     const move = touch(50, 270)
     harness.listeners.touchmove(move)
     harness.listeners.touchend({})
     harness.listeners.touchend({})
-    await vi.waitFor(() => expect(window.location.reload).toHaveBeenCalledOnce())
     expect(move.preventDefault).toHaveBeenCalled()
-    expect(fetch).toHaveBeenCalledOnce()
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('index.html?refresh='), expect.objectContaining({ cache: 'no-store' }))
+    expect(onRefresh).toHaveBeenCalledOnce()
   })
 
   it.each(['short', 'horizontal', 'cancel', 'scrolled', 'multitouch'])('does not refresh for %s gestures', (kind) => {
@@ -50,15 +49,6 @@ describe('pull to refresh', () => {
     harness.listeners.touchmove(touch(kind === 'horizontal' ? 400 : 50, kind === 'short' ? 140 : 270, kind === 'multitouch' ? 2 : 1))
     if (kind === 'cancel') harness.listeners.touchcancel({})
     harness.listeners.touchend({})
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('keeps the application open when the network fails', async () => {
-    vi.mocked(fetch).mockRejectedValue(new Error('offline'))
-    harness.listeners.touchstart(touch(50, 100))
-    harness.listeners.touchmove(touch(50, 270))
-    harness.listeners.touchend({})
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce())
-    expect(window.location.reload).not.toHaveBeenCalled()
+    expect(onRefresh).not.toHaveBeenCalled()
   })
 })
