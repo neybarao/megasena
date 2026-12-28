@@ -1,10 +1,10 @@
-const CACHE = 'loterias-v1'
+const CACHE = 'loterias-v2'
 const ROOT = self.location.pathname.replace(/sw\.js$/, '')
 const CORE = [
   `${ROOT}manifest.webmanifest`,
   `${ROOT}fonts/onest-latin.woff2`,
-  `${ROOT}icons/icon-192-v4.png`,
-  `${ROOT}icons/icon-512-v4.png`,
+  `${ROOT}icons/icon-192-v5.png`,
+  `${ROOT}icons/icon-512-v5.png`,
 ]
 
 // The bundled JS and CSS have hashed names, so read them from the published page.
