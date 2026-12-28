@@ -27,7 +27,7 @@ export function Results({ game, results }: { game: Game; results: ResultsState }
           </button>
         </header>
         {latest.b2 && <h2 className="small-title">1º sorteio</h2>}
-        <Balls labels={labels(latest.b)} size="large" />
+        <Balls key={latest.n} labels={labels(latest.b)} size="large" />
         {latest.b2 && <><h2 className="small-title">2º sorteio</h2><Balls labels={labels(latest.b2)} size="large" /></>}
         <Extras x={latest.x} t={latest.t} />
       </section>
