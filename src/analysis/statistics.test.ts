@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { generateGames, runBacktest } from './generator'
-import { calculateAggregateStats, calculateNumberStats, drawMetrics, getSequences, validateDraw } from './statistics'
+import { calculateAggregateStats, calculateNumberStats, drawMetrics, getSequences, validateDraw, daysSinceDraw } from './statistics'
 import type { Draw } from './types'
 
 const draws: Draw[] = [
@@ -65,5 +65,10 @@ describe('estatisticas da Mega-Sena', () => {
     expect(result?.target.n).toBe(6)
     expect(result?.analysisSize).toBe(5)
     expect(result?.games.every((game) => game.hits >= 0 && game.hits <= 6)).toBe(true)
+  })
+
+  it('conta os dias desde o último sorteio', () => {
+    expect(daysSinceDraw('11/10/2026', new Date(2026, 9, 11, 23))).toBe(0)
+    expect(daysSinceDraw('11/10/2026', new Date(2026, 11, 28, 1))).toBe(78)
   })
 })

@@ -48,7 +48,7 @@ O app nao usa APIs, backend, banco de dados ou servicos pagos. Os arquivos `publ
 - data do ultimo commit que alterou `public/data/megasena.xlsx`;
 - `mtime` do arquivo, apenas quando metadados Git nao estiverem disponiveis.
 
-Assim a interface nao depende da data atual do navegador.
+A data de atualizacao exibida nao depende do navegador. O aviso de resultados antigos compara o ultimo sorteio da base com a data atual do aparelho.
 
 ## Desenvolvimento
 

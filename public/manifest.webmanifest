@@ -1,7 +1,7 @@
 {
-  "name": "Mega-Sena - Analise",
+  "name": "Mega-Sena — Análise",
   "short_name": "Mega-Sena",
-  "description": "Analise estatistica local dos resultados da Mega-Sena.",
+  "description": "Análise estatística local dos resultados da Mega-Sena.",
   "theme_color": "#f7f0e8",
   "background_color": "#f7f0e8",
   "display": "standalone",

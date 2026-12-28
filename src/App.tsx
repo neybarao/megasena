@@ -1,6 +1,7 @@
 import { ChartBar, ClockCounterClockwise, DotsThree, Flask, GridFour, Sparkle, X } from '@phosphor-icons/react'
 import { useState } from 'react'
 import type { WindowSize } from './components/WindowControl'
+import { StaleNotice } from './components/StaleNotice'
 import { PullToRefresh } from './components/PullToRefresh'
 import { useData } from './hooks/useData'
 import { Backtest } from './pages/Backtest'
@@ -33,7 +34,7 @@ function App() {
       <header className="topbar">
         <button className="brand" type="button" onClick={() => setPage('dashboard')} aria-label="Ir para o painel">
           <img className="brand-mark" src={`${import.meta.env.BASE_URL}icons/icon-192-v4.png`} alt="" />
-          <span><strong>Mega-Sena</strong><small>analise estatistica</small></span>
+          <span><strong>Mega-Sena</strong><small>análise estatística</small></span>
         </button>
         <nav className="desktop-nav" aria-label="Navegação principal">
           {navItems.map((item) => { const Icon = item.icon; return <button key={item.id} className={page === item.id ? 'is-active' : ''} type="button" onClick={() => setPage(item.id)}><Icon size={18} />{item.label}</button> })}
@@ -42,6 +43,7 @@ function App() {
       </header>
 
       <main className="main-content">
+        <StaleNotice metadata={data.metadata} />
         {page === 'dashboard' && <Dashboard draws={data.draws} metadata={data.metadata} windowSize={windowSize} setWindowSize={setWindowSize} />}
         {page === 'numbers' && <Numbers draws={data.draws} windowSize={windowSize} setWindowSize={setWindowSize} />}
         {page === 'generator' && <Generator draws={data.draws} />}
@@ -52,17 +54,17 @@ function App() {
         {navItems.map((item) => { const Icon = item.icon; return <button key={item.id} className={page === item.id ? 'is-active' : ''} type="button" onClick={() => setPage(item.id)}><Icon size={22} weight={page === item.id ? 'fill' : 'regular'} /><span>{item.label}</span></button> })}
       </nav>
 
-      {showInfo && <div className="modal-backdrop" role="presentation" onMouseDown={() => setShowInfo(false)}><section className="info-sheet" role="dialog" aria-modal="true" aria-labelledby="info-title" onMouseDown={(event) => event.stopPropagation()}><button className="icon-button info-sheet__close" type="button" onClick={() => setShowInfo(false)} aria-label="Fechar"><X size={22} /></button><ClockCounterClockwise size={28} /><p className="eyebrow">Base de dados</p><h2 id="info-title">Atualizacao e origem</h2><dl><div><dt>Ultimo concurso</dt><dd>{data.metadata.latestContest} - {data.metadata.latestDrawDate}</dd></div><div><dt>Concursos carregados</dt><dd>{data.metadata.contestCount.toLocaleString('pt-BR')}</dd></div><div><dt>XLSX atualizado</dt><dd>{updatedAt}</dd></div></dl><a href={data.metadata.source} target="_blank" rel="noreferrer">Abrir pagina oficial da CAIXA</a><p className="fine-print">A aplicacao funciona sem API. Os calculos usam somente o arquivo incluido nesta versao.</p></section></div>}
+      {showInfo && <div className="modal-backdrop" role="presentation" onMouseDown={() => setShowInfo(false)}><section className="info-sheet" role="dialog" aria-modal="true" aria-labelledby="info-title" onMouseDown={(event) => event.stopPropagation()}><button className="icon-button info-sheet__close" type="button" onClick={() => setShowInfo(false)} aria-label="Fechar"><X size={22} /></button><ClockCounterClockwise size={28} /><p className="eyebrow">Base de dados</p><h2 id="info-title">Atualização e origem</h2><dl><div><dt>Último concurso</dt><dd>{data.metadata.latestContest} - {data.metadata.latestDrawDate}</dd></div><div><dt>Concursos carregados</dt><dd>{data.metadata.contestCount.toLocaleString('pt-BR')}</dd></div><div><dt>XLSX atualizado</dt><dd>{updatedAt}</dd></div></dl><a href={data.metadata.source} target="_blank" rel="noreferrer">Abrir página oficial da CAIXA</a><p className="fine-print">A aplicação funciona sem API. Os cálculos usam somente o arquivo incluído nesta versão.</p></section></div>}
     </div></PullToRefresh>
   )
 }
 
 function LoadingScreen() {
-  return <main className="state-screen"><div className="state-logo"><img className="brand-mark" src={`${import.meta.env.BASE_URL}icons/icon-192-v4.png`} alt="" /></div><div className="skeleton skeleton--title" /><div className="skeleton skeleton--copy" /><div className="skeleton skeleton--panel" /><p>Preparando as estatisticas...</p></main>
+  return <main className="state-screen"><div className="state-logo"><img className="brand-mark" src={`${import.meta.env.BASE_URL}icons/icon-192-v4.png`} alt="" /></div><div className="skeleton skeleton--title" /><div className="skeleton skeleton--copy" /><div className="skeleton skeleton--panel" /><p>Preparando as estatísticas…</p></main>
 }
 
 function ErrorScreen({ message }: { message: string }) {
-  return <main className="state-screen"><span className="state-error">!</span><h1>Nao foi possivel abrir a base</h1><p>{message}</p><button className="button button--primary" type="button" onClick={() => window.location.reload()}>Tentar novamente</button></main>
+  return <main className="state-screen"><span className="state-error">!</span><h1>Não foi possível abrir a base</h1><p>{message}</p><button className="button button--primary" type="button" onClick={() => window.location.reload()}>Tentar novamente</button></main>
 }
 
 export default App

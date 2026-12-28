@@ -145,3 +145,11 @@ export function formatDrawDate(value: string): string {
     .format(new Date(Number(year), Number(month) - 1, Number(day)))
     .replace('.', '')
 }
+
+// Above this many days without a draw, newer contests have probably been published.
+export const STALE_AFTER_DAYS = 7
+
+export function daysSinceDraw(value: string, now = new Date()): number {
+  const [day, month, year] = value.split('/').map(Number)
+  return Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(year, month - 1, day)) / 86_400_000)
+}

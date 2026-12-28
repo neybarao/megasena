@@ -22,7 +22,7 @@ export function Numbers({ draws, windowSize, setWindowSize }: {
   return (
     <div className="page-stack">
       <section className="page-intro page-intro--split">
-        <div><p className="eyebrow">Dezenas</p><h1>Frequencia e atraso</h1><p className="intro-copy">Atraso e a quantidade de concursos desde a ultima aparicao.</p></div>
+        <div><p className="eyebrow">Dezenas</p><h1>Frequência e atraso</h1><p className="intro-copy">Atraso é a quantidade de concursos desde a última aparição.</p></div>
         <WindowControl value={windowSize} onChange={setWindowSize} />
       </section>
       <div className="sort-control">
@@ -36,7 +36,7 @@ export function Numbers({ draws, windowSize, setWindowSize }: {
         </select>
       </div>
       <section className="number-table" aria-label="Estatísticas das dezenas">
-        <div className="number-table__header"><span>Dezena</span><span>Frequencia</span><span>Atraso</span><span>Ultimo</span></div>
+        <div className="number-table__header"><span>Dezena</span><span>Frequência</span><span>Atraso</span><span>Último</span></div>
         {stats.map((stat, index) => (
           <div className="number-table__row" key={stat.number} style={{ '--index': index } as React.CSSProperties}>
             <span><NumberBall number={stat.number} size="small" /></span>

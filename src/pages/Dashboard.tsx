@@ -33,7 +33,7 @@ export function Dashboard({ draws, metadata, windowSize, setWindowSize }: {
       <section className="latest-panel">
         <div className="latest-panel__board"><NumberGrid numbers={latest.b} /></div>
         <div className="latest-panel__facts">
-          <div><span>Impares</span><strong>{latestMetrics.odd}</strong></div>
+          <div><span>Ímpares</span><strong>{latestMetrics.odd}</strong></div>
           <div><span>Soma</span><strong>{latestMetrics.sum}</strong></div>
           <div><span>Baixas</span><strong>{latestMetrics.low}</strong></div>
           <div><span>Repetidas</span><strong>{latestMetrics.repeated}</strong></div>
@@ -43,7 +43,7 @@ export function Dashboard({ draws, metadata, windowSize, setWindowSize }: {
       <section className="metric-strip" aria-label="Resumo da base">
         <div><Database size={20} /><span>Concursos</span><strong>{selected.length.toLocaleString('pt-BR')}</strong></div>
         <div><Sigma size={20} /><span>Soma média</span><strong>{aggregate.meanSum.toFixed(1).replace('.', ',')}</strong></div>
-        <div><GridFour size={20} /><span>Baixas media</span><strong>{aggregate.meanLow.toFixed(1).replace('.', ',')}</strong></div>
+        <div><GridFour size={20} /><span>Baixas média</span><strong>{aggregate.meanLow.toFixed(1).replace('.', ',')}</strong></div>
         <div><Repeat size={20} /><span>Repetição média</span><strong>{aggregate.meanRepeated.toFixed(1).replace('.', ',')}</strong></div>
       </section>
 
