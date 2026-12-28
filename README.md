@@ -1,14 +1,14 @@
 # Loterias
 
-Aplicativo web estático, feito primeiro para o celular e instalável como PWA, com os resultados, a análise e um gerador de jogos de nove loterias da CAIXA: Mega-Sena, Lotofácil, Quina, Lotomania, Timemania, Dupla Sena, Dia de Sorte, Super Sete e +Milionária.
+Aplicativo web estático, feito primeiro para o celular e instalável como PWA, com os resultados, a análise e um gerador de jogos de oito loterias da CAIXA: Mega-Sena, Lotofácil, Quina, +Milionária, Lotomania, Timemania, Dupla Sena e Super Sete.
 
 > Estatísticas históricas não preveem sorteios e não aumentam a chance de ganhar. Toda combinação tem a mesma probabilidade.
 
 ## Telas
 
 - **Resultados:** último concurso e os anteriores.
-- **Análise:** números mais sorteados e mais atrasados, ímpares, soma e repetição, nos últimos 50, 100, 500 ou todos os concursos.
-- **Gerar:** de 1 a 10 jogos que seguem o padrão do período escolhido, com cópia de um ou de todos.
+- **Análise:** números mais sorteados e mais atrasados, ímpares, soma e repetição, sempre com todos os concursos.
+- **Gerar:** de 1 a 10 jogos que seguem o padrão do histórico, com cópia de um ou de todos.
 
 ## De onde vêm os resultados
 
@@ -25,6 +25,8 @@ A API não tem documentação pública conhecida e pode mudar sem aviso. O ender
 - `src/lib/games.ts`: regras e cor de cada loteria.
 - `src/lib/analysis.ts` e `src/lib/generator.ts`: estatísticas e gerador, iguais para todas.
 - `src/screens/`: as três telas.
+
+O Time do Coração da Timemania aparece nos resultados, mas não na análise nem no gerador. Ele é sorteado, sem relação com o desempenho em campo, e a planilha da CAIXA traz nomes sem o estado ou com letras trocadas em vários concursos.
 
 ## Desenvolvimento
 

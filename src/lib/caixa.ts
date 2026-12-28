@@ -1,5 +1,5 @@
 import type { Draw, Game } from './games'
-import { isValidNumbers, normalizeExtra } from './games'
+import { isValidNumbers, normalizeTeam } from './games'
 import { parseSheet } from './sheet'
 
 const API = 'https://servicebus3.caixa.gov.br/portaldeloterias/api'
@@ -40,8 +40,8 @@ export function toDraw(game: Game, raw: ApiDraw): Draw {
   const draw: Draw = { n: raw.numero, d: raw.dataApuracao, b: numbers(raw.listaDezenas) }
   if (game.double) draw.b2 = numbers(raw.listaDezenasSegundoSorteio)
   if (game.extra === 'trevos') draw.t = (raw.trevosSorteados ?? []).map(Number).sort((a, b) => a - b)
-  const extra = normalizeExtra(game, raw.nomeTimeCoracaoMesSorte)
-  if (extra) draw.x = extra
+  const team = game.extra === 'time' && normalizeTeam(raw.nomeTimeCoracaoMesSorte)
+  if (team) draw.x = team
   if (!isValidNumbers(game, draw.b) || (draw.b2 && !isValidNumbers(game, draw.b2))) throw new Error(`Resultado inválido no concurso ${raw.numero}`)
   return draw
 }
@@ -51,6 +51,11 @@ async function fetchDraw(game: Game, pause: number, contest?: number): Promise<D
   return toDraw(game, (await response.json()) as ApiDraw)
 }
 
+async function fetchSheet(game: Game, pause: number): Promise<Draw[]> {
+  const response = await request(`resultados/download?modalidade=${encodeURIComponent(game.sheet)}`, 60_000, pause)
+  return parseSheet(game, new Uint8Array(await response.arrayBuffer()))
+}
+
 /** Returns every draw, adding to `known` whatever CAIXA has published since. */
 export async function fetchDraws(game: Game, known: Draw[], pause = 1500): Promise<Draw[]> {
   const latest = await fetchDraw(game, pause)
@@ -58,10 +63,7 @@ export async function fetchDraws(game: Game, known: Draw[], pause = 1500): Promi
   if (latest.n <= last) return known
 
   let draws = known
-  if (latest.n - last > MAX_SINGLE_REQUESTS) {
-    const response = await request(`resultados/download?modalidade=${encodeURIComponent(game.sheet)}`, 60_000, pause)
-    draws = await parseSheet(game, new Uint8Array(await response.arrayBuffer()))
-  }
+  if (latest.n - last > MAX_SINGLE_REQUESTS) draws = await fetchSheet(game, pause)
   draws = [...draws]
   // The spreadsheet can lag behind the latest result.
   for (let contest = draws.at(-1)!.n + 1; contest < latest.n; contest += 1) draws.push(await fetchDraw(game, pause, contest))

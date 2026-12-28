@@ -1,12 +1,9 @@
-import type { Game } from '../lib/games'
-import { label } from '../lib/games'
-
-/** Numbers of a draw or bet. In Super Sete each position is a column of the ticket. */
-export function Balls({ game, numbers, size = 'medium' }: { game: Game; numbers: number[]; size?: 'large' | 'medium' }) {
-  const rows = numbers.length > 20 ? ' balls--ten' : numbers.length >= 10 ? ' balls--five' : ''
+/** Numbers of a draw or bet. The key is the position because Super Sete repeats numbers. */
+export function Balls({ labels, size = 'medium' }: { labels: string[]; size?: 'large' | 'medium' }) {
+  const rows = labels.length > 20 ? ' balls--ten' : labels.length >= 10 ? ' balls--five' : labels.length === 7 ? ' balls--seven' : ''
   return (
     <ol className={`balls balls--${size}${rows}`}>
-      {numbers.map((number, index) => <li key={game.byColumn ? index : number}>{label(game, number)}</li>)}
+      {labels.map((text, index) => <li key={index}>{text}</li>)}
     </ol>
   )
 }

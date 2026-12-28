@@ -11,6 +11,7 @@ export function Results({ game, results }: { game: Game; results: ResultsState }
   const [shown, setShown] = useState(PAGE)
   const { draws, busy, refresh } = results
   const latest = draws.at(-1)!
+  const labels = (numbers: number[]) => numbers.map((number) => label(game, number))
   const older = draws.slice(0, -1).reverse()
 
   return (
@@ -26,8 +27,8 @@ export function Results({ game, results }: { game: Game; results: ResultsState }
           </button>
         </header>
         {latest.b2 && <h2 className="small-title">1º sorteio</h2>}
-        <Balls game={game} numbers={latest.b} size="large" />
-        {latest.b2 && <><h2 className="small-title">2º sorteio</h2><Balls game={game} numbers={latest.b2} size="large" /></>}
+        <Balls labels={labels(latest.b)} size="large" />
+        {latest.b2 && <><h2 className="small-title">2º sorteio</h2><Balls labels={labels(latest.b2)} size="large" /></>}
         <Extras x={latest.x} t={latest.t} />
       </section>
 

@@ -1,8 +1,13 @@
-import type { Draw, Game } from './games'
-import { isValidNumbers, normalizeExtra } from './games'
+import type { Draw, Game, GameId } from './games'
+import { isValidNumbers, normalizeTeam } from './games'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
 const STRINGS = 'xl/sharedStrings.xml'
+
+const HEADERS: Partial<Record<GameId, RegExp>> = {
+  duplasena: /^bola\d+ sorteio 1$/,
+  supersete: /^coluna \d$/,
+}
 
 const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" }
 const text = (xml: string) => xml.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|apos);/g, (entity) => ENTITIES[entity]).trim()
@@ -26,12 +31,12 @@ export async function parseSheet(game: Game, bytes: Uint8Array): Promise<Draw[]>
 
   const names = header.map((name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim())
   const columns = (pattern: RegExp) => names.flatMap((name, index) => (pattern.test(name) ? [index] : []))
-  const first = columns(game.byColumn ? /^coluna \d$/ : game.double ? /^bola\d+ sorteio 1$/ : /^bola\d+$/)
+  const first = columns(HEADERS[game.id] ?? /^bola\d+$/)
   const second = game.double ? columns(/^bola\d+ sorteio 2$/) : []
   const clovers = game.extra === 'trevos' ? columns(/^trevo\d$/) : []
   if (first.length !== game.drawn) throw new Error('A planilha da CAIXA veio em um formato novo')
-  // The team and the month come right after the numbers.
-  const extra = game.extra === 'time' || game.extra === 'mes' ? first.at(-1)! + 1 : undefined
+  // The team comes right after the numbers.
+  const team = game.extra === 'time' ? first.at(-1)! + 1 : undefined
 
   const pick = (row: string[], indexes: number[]) => {
     const values = indexes.map((index) => (row[index] ? Number(row[index]) : NaN))
@@ -41,7 +46,7 @@ export async function parseSheet(game: Game, bytes: Uint8Array): Promise<Draw[]>
     const draw: Draw = { n: Number(row[0]), d: row[1], b: pick(row, first) }
     if (game.double) draw.b2 = pick(row, second)
     if (clovers.length) draw.t = pick(row, clovers)
-    const name = extra === undefined ? undefined : normalizeExtra(game, row[extra])
+    const name = team && normalizeTeam(row[team])
     if (name) draw.x = name
     if (draw.n !== index + 1 || !/^\d{2}\/\d{2}\/\d{4}$/.test(draw.d) || !isValidNumbers(game, draw.b) || (draw.b2 && !isValidNumbers(game, draw.b2))) {
       throw new Error(`A planilha da CAIXA tem um erro perto do concurso ${index + 1}`)

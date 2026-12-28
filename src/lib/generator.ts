@@ -1,10 +1,8 @@
-import type { WindowSize } from './analysis'
-import { allCells, cellStats, metrics, previousCells, profile, selectWindow, toCells, windowMetrics } from './analysis'
+import { allCells, allMetrics, cellStats, metrics, previousCells, profile, toCells } from './analysis'
 import type { Draw, Game, GameId } from './games'
-import { isValidNumbers, label, MAX_CLOVER, MONTHS } from './games'
+import { isValidNumbers, label, MAX_CLOVER } from './games'
 
-export type Bet = { numbers: number[]; x?: string; t?: number[] }
-export type Batch = { window: WindowSize; bets: Bet[] }
+export type Bet = { numbers: number[]; t?: number[] }
 
 const ENOUGH = 400
 const MAX_TRIES = 8000
@@ -36,7 +34,7 @@ export function generateBets(game: Game, draws: Draw[], count: number, random: (
   const frequency = standardize(stats.map((stat) => stat.frequency))
   const delay = standardize(stats.map((stat) => stat.delay))
   const weight = new Map(stats.map((stat, index) => [stat.cell, frequency[index] + delay[index] * 0.7]))
-  const usual = profile(windowMetrics(game, draws))
+  const usual = profile(allMetrics(game, draws))
   const previous = previousCells(game, draws.at(-1))
   // In Lotomania and Timemania a bet has more numbers than a draw, so totals are scaled and the rest does not apply.
   const scale = game.pick / game.drawn
@@ -51,9 +49,10 @@ export function generateBets(game: Game, draws: Draw[], count: number, random: (
     candidates.set(numbers.join(' '), { numbers, score: toCells(game, numbers).reduce((total, cell) => total + weight.get(cell)!, 0) })
   }
 
-  // Among the best quarter, prefer the games that share the fewest numbers with those already chosen.
+  // Among the best quarter, in random order, prefer the games that share the fewest numbers with those already chosen.
   const ranked = [...candidates.values()].sort((a, b) => b.score - a.score)
-  const pool = ranked.slice(0, Math.max(count * 4, Math.ceil(ranked.length / 4)))
+  const best = ranked.slice(0, Math.max(count * 2, Math.ceil(ranked.length / 4)))
+  const pool = sample(best, best.length, random)
   const chosen = pool.splice(0, 1).map((item) => item.numbers)
   while (chosen.length < count && pool.length) {
     const sets = chosen.map((numbers) => new Set(toCells(game, numbers)))
@@ -63,33 +62,26 @@ export function generateBets(game: Game, draws: Draw[], count: number, random: (
 
   return chosen.map((numbers) => ({
     numbers,
-    ...(game.extra === 'mes' ? { x: MONTHS[Math.floor(random() * MONTHS.length)] } : {}),
     ...(game.extra === 'trevos' ? { t: sample(Array.from({ length: MAX_CLOVER }, (_, index) => index + 1), 2, random).sort((a, b) => a - b) } : {}),
   }))
 }
 
-export function createBatch(game: Game, draws: Draw[], window: WindowSize, count: number): Batch {
-  return { window, bets: generateBets(game, selectWindow(draws, window), count) }
-}
-
-// The last batch of each game stays until the person generates another one.
+// The last games of each lottery stay until the person generates others.
 const memory = new Map<GameId, string>()
 const key = (game: Game) => `loterias-jogos-${game.id}`
 
-export function saveBatch(game: Game, batch: Batch): void {
-  const raw = JSON.stringify(batch)
+export function saveBets(game: Game, bets: Bet[]): void {
+  const raw = JSON.stringify(bets)
   memory.set(game.id, raw)
   try { localStorage.setItem(key(game), raw) } catch { /* Memory still covers this visit. */ }
 }
 
-export function loadBatch(game: Game): Batch | null {
+export function loadBets(game: Game): Bet[] | null {
   let raw = memory.get(game.id) ?? null
   try { raw = localStorage.getItem(key(game)) ?? raw } catch { /* Use the copy in memory. */ }
   try {
-    const batch = JSON.parse(raw ?? 'null') as Batch | null
-    const valid = batch?.bets.length && [50, 100, 500, 'all'].includes(batch.window) &&
-      batch.bets.every((bet) => isValidNumbers(game, bet.numbers, game.pick))
-    return valid ? batch : null
+    const bets = JSON.parse(raw ?? 'null') as Bet[] | null
+    return bets?.length && bets.every((bet) => isValidNumbers(game, bet.numbers, game.pick)) ? bets : null
   } catch {
     return null
   }
@@ -97,5 +89,5 @@ export function loadBatch(game: Game): Batch | null {
 
 export function betText(game: Game, bet: Bet): string {
   const numbers = bet.numbers.map((number) => label(game, number)).join(' ')
-  return numbers + (bet.t ? ` | Trevos ${bet.t.join(' ')}` : '') + (bet.x ? ` | ${bet.x}` : '')
+  return numbers + (bet.t ? ` | Trevos ${bet.t.join(' ')}` : '')
 }

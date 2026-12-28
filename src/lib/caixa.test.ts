@@ -35,11 +35,11 @@ describe('CAIXA spreadsheets', () => {
     expect((await parseSheet(game('supersete'), file))[0].b).toEqual([2, 9, 9, 8, 7, 7, 6])
   })
 
-  it('reads trevos, and months written as a number or a name', async () => {
+  it('reads trevos and teams', async () => {
     const plus = sheet([['Concurso', 'Data Sorteio', ...bolas(6), 'Trevo1', 'Trevo2'], ['1', '28/05/2022', '01', '03', '07', '15', '23', '44', '04', '02']])
     expect((await parseSheet(game('maismilionaria'), plus))[0].t).toEqual([2, 4])
-    const day = sheet([['Concurso', 'Data Sorteio', ...bolas(7), 'Mês da Sorte'], ['1', '19/05/2018', '03', '05', '08', '09', '19', '21', '30', '2'], ['2', '22/05/2018', '03', '05', '08', '09', '19', '21', '30', 'Outubro']])
-    expect((await parseSheet(game('diadesorte'), day)).map((draw) => draw.x)).toEqual(['Fevereiro', 'Outubro'])
+    const teams = sheet([['Concurso', 'Data Sorteio', ...bolas(7), 'Time Coração'], ['1', '01/03/2008', '03', '05', '08', '09', '19', '21', '30', 'JI-PARANÁ / RO']])
+    expect((await parseSheet(game('timemania'), teams))[0].x).toBe('JI-PARANÁ/RO')
   })
 
   it('refuses a missing contest, an impossible number and an unknown layout', async () => {

@@ -2,7 +2,6 @@ import { ChartBar, ListNumbers, Sparkle } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { GamePicker } from './components/GamePicker'
 import { PullToRefresh } from './components/PullToRefresh'
-import type { WindowSize } from './lib/analysis'
 import type { Game } from './lib/games'
 import { findGame, GAMES } from './lib/games'
 import { useResults } from './lib/useResults'
@@ -33,7 +32,6 @@ const href = (game: Game, tab: Tab) => `#/${game.id}/${tab}`
 
 export default function App() {
   const [{ game, tab }, setRoute] = useState(readRoute)
-  const [size, setSize] = useState<WindowSize>(100)
 
   useEffect(() => {
     const onChange = () => { setRoute(readRoute()); window.scrollTo(0, 0) }
@@ -49,7 +47,7 @@ export default function App() {
   return (
     <div className="app" style={{ '--game': game.color } as React.CSSProperties}>
       <header className="topbar"><GamePicker game={game} onChange={(next) => { window.location.hash = href(next, tab) }} /></header>
-      <main><GameScreen key={game.id} game={game} tab={tab} size={size} onSize={setSize} /></main>
+      <main><GameScreen key={game.id} game={game} tab={tab} /></main>
       <nav className="tabs" aria-label="Principal">
         {TABS.map(({ id, label, icon: Icon }) => (
           <a key={id} href={href(game, id)} aria-current={id === tab ? 'page' : undefined}><span><Icon size={22} weight={id === tab ? 'fill' : 'regular'} /></span>{label}</a>
@@ -59,7 +57,7 @@ export default function App() {
   )
 }
 
-function GameScreen({ game, tab, size, onSize }: { game: Game; tab: Tab; size: WindowSize; onSize: (value: WindowSize) => void }) {
+function GameScreen({ game, tab }: { game: Game; tab: Tab }) {
   const results = useResults(game)
 
   if (!results.draws.length) {
@@ -88,7 +86,7 @@ function GameScreen({ game, tab, size, onSize }: { game: Game; tab: Tab; size: W
           {results.failed ? `Não consegui buscar resultados novos. Mostrando até o concurso ${results.draws.at(-1)!.n}.` : results.busy ? 'Buscando resultados novos' : 'Resultados em dia'}
         </p>
         {tab === 'resultados' && <Results game={game} results={results} />}
-        {tab === 'analise' && <Analysis game={game} draws={results.draws} window={size} onWindow={onSize} />}
+        {tab === 'analise' && <Analysis game={game} draws={results.draws} />}
         {tab === 'gerar' && <Generator game={game} draws={results.draws} />}
       </div>
     </PullToRefresh>

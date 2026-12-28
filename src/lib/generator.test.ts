@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cellStats, expectedFrequency, metrics, profile, selectWindow, toCells, windowMetrics } from './analysis'
+import { allMetrics, cellStats, expectedFrequency, metrics, profile, toCells } from './analysis'
 import type { Draw, Game } from './games'
 import { findGame, GAMES, isValidNumbers } from './games'
-import { betText, createBatch, generateBets, loadBatch, saveBatch } from './generator'
+import { betText, generateBets, loadBets, saveBets } from './generator'
 
 function randomizer(seed: number) {
   return () => {
@@ -33,7 +33,7 @@ describe('analysis', () => {
     expect(stats[4]).toMatchObject({ value: 5, frequency: 1, delay: 2 })
     expect(stats[79]).toMatchObject({ value: 80, frequency: 0, delay: 3 })
     expect(expectedFrequency(quina, 160)).toBe(10)
-    expect(windowMetrics(quina, draws).map((item) => item.repeated)).toEqual([4, 1])
+    expect(allMetrics(quina, draws).map((item) => item.repeated)).toEqual([4, 1])
     expect(metrics(quina, [1, 7, 8, 9, 10])).toMatchObject({ odd: 3, sum: 35, run: 4 })
   })
 
@@ -48,18 +48,19 @@ describe('generator', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it.each(GAMES.map((game) => [game.name, game] as const))('makes ten valid, distinct and usual games for %s', (_, game) => {
-    const draws = selectWindow(history(game, 200), 100)
+    const draws = history(game, 200)
     const bets = generateBets(game, draws, 10, randomizer(3))
     expect(new Set(bets.map((bet) => betText(game, bet).split(' | ')[0])).size).toBe(10)
-    const { sum } = profile(windowMetrics(game, draws))
+    const { odd, sum } = profile(allMetrics(game, draws))
     const scale = game.pick / game.drawn
     bets.forEach((bet) => {
       expect(isValidNumbers(game, bet.numbers, game.pick)).toBe(true)
-      const total = metrics(game, bet.numbers).sum
-      expect(total).toBeGreaterThanOrEqual(sum.low * scale)
-      expect(total).toBeLessThanOrEqual(sum.high * scale)
+      const found = metrics(game, bet.numbers)
+      expect(found.odd).toBeGreaterThanOrEqual(odd.low * scale)
+      expect(found.odd).toBeLessThanOrEqual(odd.high * scale)
+      expect(found.sum).toBeGreaterThanOrEqual(sum.low * scale)
+      expect(found.sum).toBeLessThanOrEqual(sum.high * scale)
       expect(bet.t?.length).toBe(game.extra === 'trevos' ? 2 : undefined)
-      expect(Boolean(bet.x)).toBe(game.extra === 'mes')
     })
   })
 
@@ -72,10 +73,10 @@ describe('generator', () => {
 
   it('keeps the last games, even without storage, and ignores damaged ones', () => {
     const quina = findGame('quina')!
-    const batch = createBatch(quina, history(quina, 60), 50, 3)
-    saveBatch(quina, batch)
-    expect(loadBatch(quina)).toEqual(batch)
-    vi.stubGlobal('localStorage', { getItem: () => '{"window":50,"bets":[{"numbers":[1,1,2,3,4]}]}' })
-    expect(loadBatch(quina)).toBeNull()
+    const bets = generateBets(quina, history(quina, 60), 3)
+    saveBets(quina, bets)
+    expect(loadBets(quina)).toEqual(bets)
+    vi.stubGlobal('localStorage', { getItem: () => '[{"numbers":[1,1,2,3,4]}]' })
+    expect(loadBets(quina)).toBeNull()
   })
 })

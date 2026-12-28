@@ -1,20 +1,18 @@
 import type { Draw, Game } from './games'
-import { MAX_CLOVER, MONTHS } from './games'
-
-export type WindowSize = 50 | 100 | 500 | 'all'
-export const WINDOWS: WindowSize[] = [50, 100, 500, 'all']
+import { MAX_CLOVER } from './games'
 
 export type CellStat = { cell: number; value: number; frequency: number; delay: number }
 
 /** Every playable cell of the ticket. In Super Sete a cell is a digit in a column: column * 10 + digit. */
 export function allCells(game: Game): number[] {
-  return Array.from({ length: game.byColumn ? 70 : game.max - game.min + 1 }, (_, index) => index + game.min)
+  const values = Array.from({ length: game.max - game.min + 1 }, (_, index) => index + game.min)
+  return game.byColumn ? Array.from({ length: game.drawn }, (_, column) => values.map((value) => column * 10 + value)).flat() : values
 }
 
-export const toCells = (game: Game, numbers: number[]) => (game.byColumn ? numbers.map((digit, column) => column * 10 + digit) : numbers)
+export function toCells(game: Game, numbers: number[]): number[] {
+  return game.byColumn ? numbers.map((value, column) => column * 10 + value) : numbers
+}
 export const cellValue = (game: Game, cell: number) => (game.byColumn ? cell % 10 : cell)
-
-export const selectWindow = (draws: Draw[], size: WindowSize) => (size === 'all' ? draws : draws.slice(-size))
 
 const cellSets = (game: Game, draw: Draw) => [draw.b, ...(draw.b2 ? [draw.b2] : [])].map((numbers) => toCells(game, numbers))
 
@@ -62,8 +60,8 @@ export type Profile = Record<keyof Metrics, Range>
 
 export const previousCells = (game: Game, draw: Draw | undefined) => (draw ? new Set(cellSets(game, draw).flat()) : undefined)
 
-/** Metrics of each draw in the window, compared with the contest before it. */
-export function windowMetrics(game: Game, draws: Draw[]): Metrics[] {
+/** Metrics of each draw, compared with the contest before it. */
+export function allMetrics(game: Game, draws: Draw[]): Metrics[] {
   return draws.slice(1).flatMap((draw, index) => {
     const previous = previousCells(game, draws[index])
     return [draw.b, ...(draw.b2 ? [draw.b2] : [])].map((numbers) => metrics(game, numbers, previous))
@@ -91,10 +89,9 @@ export function histogram(values: number[], bins = 12): Bin[] {
   return result
 }
 
-/** Frequency of the months or trevos, most frequent first. */
-export function extraStats(game: Game, draws: Draw[]): Array<{ name: string; count: number }> {
-  const names = game.extra === 'mes' ? MONTHS : game.extra === 'trevos' ? Array.from({ length: MAX_CLOVER }, (_, index) => String(index + 1)) : []
-  return names
-    .map((name) => ({ name, count: draws.filter((draw) => draw.x === name || draw.t?.includes(Number(name))).length }))
+/** Frequency of the trevos, most frequent first. */
+export function cloverStats(draws: Draw[]): Array<{ name: string; count: number }> {
+  return Array.from({ length: MAX_CLOVER }, (_, index) => index + 1)
+    .map((clover) => ({ name: String(clover), count: draws.filter((draw) => draw.t?.includes(clover)).length }))
     .sort((a, b) => b.count - a.count)
 }
