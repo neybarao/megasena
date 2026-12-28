@@ -3,5 +3,3 @@ dist
 .DS_Store
 *.local
 *.tsbuildinfo
-public/data/results.json
-public/data/metadata.json

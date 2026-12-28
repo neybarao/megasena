@@ -3,9 +3,14 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
 
+if (window.location.protocol === 'http:' && window.location.hostname.endsWith('neybarao.com')) {
+  // Offline use and copying only work over HTTPS.
+  window.location.replace(window.location.href.replace('http:', 'https:'))
+}
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
   })
 }
 

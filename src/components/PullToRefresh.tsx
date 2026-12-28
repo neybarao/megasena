@@ -1,41 +1,16 @@
-import { ArrowClockwise, ArrowDown } from '@phosphor-icons/react'
+import { ArrowDown } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 const THRESHOLD = 72
 
-export function PullToRefresh({ children }: { children: ReactNode }) {
+export function PullToRefresh({ refreshing, onRefresh, children }: { refreshing: boolean; onRefresh: () => void; children: ReactNode }) {
   const surface = useRef<HTMLDivElement>(null)
-  const busy = useRef(false)
   const [distance, setDistance] = useState(0)
-  const [refreshing, setRefreshing] = useState(false)
-  const [error, setError] = useState('')
 
-  async function refresh() {
-    if (busy.current) return
-    busy.current = true
-    setRefreshing(true)
-    setError('')
-    setDistance(0)
-    try {
-      // Confirm connectivity before reloading; the worker must not mask an offline failure.
-      const response = await fetch(`${import.meta.env.BASE_URL}index.html?refresh=${Date.now()}`, {
-        cache: 'no-store',
-        headers: { 'X-App-Refresh': 'true' },
-        signal: AbortSignal.timeout(15000),
-      })
-      if (!response.ok) throw new Error('Atualização indisponível.')
-      if ('serviceWorker' in navigator) {
-        const registration = await navigator.serviceWorker.getRegistration()
-        await registration?.update()
-      }
-      window.location.reload()
-    } catch {
-      setError('Não foi possível atualizar. Verifique sua conexão e tente novamente.')
-      setRefreshing(false)
-      busy.current = false
-    }
-  }
+  // The listeners are attached once, so they read the current values from here.
+  const latest = useRef({ refreshing, onRefresh })
+  useEffect(() => { latest.current = { refreshing, onRefresh } })
 
   useEffect(() => {
     const element = surface.current
@@ -44,7 +19,7 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
     let pull = 0
     const reset = () => { start = null; pull = 0; setDistance(0) }
     const onStart = (event: TouchEvent) => {
-      if (busy.current || event.touches.length !== 1 || window.scrollY > 0) return
+      if (latest.current.refreshing || event.touches.length !== 1 || window.scrollY > 0) return
       const target = event.target
       if (target instanceof Element && target.closest('button, a, input, select, textarea, [role="dialog"]')) return
       // Leave independently scrollable charts and panels to their own gestures.
@@ -73,7 +48,7 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
     const onEnd = () => {
       const triggered = pull >= THRESHOLD
       reset()
-      if (triggered) void refresh()
+      if (triggered) latest.current.onRefresh()
     }
     element.addEventListener('touchstart', onStart, { passive: true })
     element.addEventListener('touchmove', onMove, { passive: false })
@@ -87,18 +62,14 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const visible = distance > 0 || refreshing
+  const visible = distance > 0
   return (
     <div ref={surface} className="refresh-surface">
-      <div className={`refresh-indicator${refreshing ? ' is-refreshing' : ''}`} role="status" aria-live="polite"
+      <div className="refresh-indicator" aria-hidden="true"
         style={{ opacity: visible ? 1 : 0, transform: `translate(-50%, ${visible ? Math.min(distance, 72) : -48}px)` }}>
-        {refreshing ? <ArrowClockwise size={18} /> : <ArrowDown size={18} style={{ transform: `rotate(${distance >= THRESHOLD ? 180 : 0}deg)` }} />}
-        <span>{!visible ? '' : refreshing ? 'Atualizando…' : distance >= THRESHOLD ? 'Solte para atualizar' : 'Puxe para atualizar'}</span>
+        <ArrowDown size={18} style={{ transform: `rotate(${distance >= THRESHOLD ? 180 : 0}deg)` }} />
+        <span>{distance >= THRESHOLD ? 'Solte para atualizar' : 'Puxe para atualizar'}</span>
       </div>
-      <button className="refresh-button" type="button" onClick={() => void refresh()} disabled={refreshing} aria-label="Atualizar aplicação" title="Atualizar aplicação">
-        <ArrowClockwise size={18} /> <span>{!visible ? '' : refreshing ? 'Atualizando…' : 'Atualizar'}</span>
-      </button>
-      {error && <p className="refresh-error" role="alert">{error}</p>}
       {children}
     </div>
   )

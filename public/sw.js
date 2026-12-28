@@ -1,9 +1,8 @@
-const CACHE = 'megasena-v6'
+const CACHE = 'loterias-v1'
 const ROOT = self.location.pathname.replace(/sw\.js$/, '')
 const CORE = [
   `${ROOT}manifest.webmanifest`,
-  `${ROOT}data/results.json`,
-  `${ROOT}data/metadata.json`,
+  `${ROOT}fonts/onest-latin.woff2`,
   `${ROOT}icons/icon-192-v4.png`,
   `${ROOT}icons/icon-512-v4.png`,
 ]
@@ -34,11 +33,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return
-
-  if (event.request.headers.get('X-App-Refresh') === 'true') {
-    event.respondWith(fetch(event.request, { cache: 'no-store' }))
-    return
-  }
 
   event.respondWith(
     fetch(event.request)
