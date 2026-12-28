@@ -231,5 +231,6 @@ html { overscroll-behavior-y: none; }
 .refresh-error { position: relative; z-index: 30; margin: 0; padding: 12px 24px; background: var(--surface); color: var(--danger); font-size: 13px; }
 .is-refreshing svg { animation: refresh-spin 1s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
+@media (max-width: 767px) { .notice--stale { margin-right: 40px; } } /* room for the refresh button */
 @media (max-width: 700px) { .refresh-button { top: 76px; right: 12px; } .refresh-button span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .refresh-indicator, .refresh-indicator svg { transition: none; } .is-refreshing svg { animation: none; } }
